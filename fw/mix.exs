@@ -15,7 +15,11 @@ defmodule Fw.MixProject do
       aliases: aliases(),
       deps: deps(),
       releases: [{@app, release()}],
-      preferred_cli_target: [run: :host, test: :host]
+      preferred_cli_target: [run: :host, test: :host],
+      hex: [
+        # cowlib maintainer isn't planning to fix these CVEs
+        ignore_advisories: ["CVE-2026-43969", "CVE-2026-43966"]
+      ]
     ]
   end
 
