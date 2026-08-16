@@ -18,6 +18,10 @@ defmodule Fw.PianobarDaemon do
     GenServer.cast(__MODULE__, {:write_stdin, command})
   end
 
+  def change_station(station_number) do
+    GenServer.cast(__MODULE__, {:change_station, station_number})
+  end
+
   @impl GenServer
   def init(_opts) do
     port =
@@ -29,10 +33,22 @@ defmodule Fw.PianobarDaemon do
       ])
 
     Logger.info("Pianobar started")
-    {:ok, %{port: port}}
+    {:ok, %{port: port, initial_prompt: true}}
   end
 
   @impl GenServer
+  def handle_cast({:change_station, station_number}, state) do
+    if state.initial_prompt do
+      Port.command(state.port, "#{station_number}\n")
+    else
+      Port.command(state.port, "s")
+      Process.sleep(100)
+      Port.command(state.port, "#{station_number}\n")
+    end
+
+    {:noreply, %{state | initial_prompt: false}}
+  end
+
   def handle_cast({:write_stdin, data}, state) do
     Port.command(state.port, data)
     {:noreply, state}
