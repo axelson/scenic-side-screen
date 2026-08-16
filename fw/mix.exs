@@ -12,7 +12,7 @@ defmodule Fw.MixProject do
       archives: [nerves_bootstrap: "~> 1.13"],
       start_permanent: Mix.env() == :prod,
       build_embedded: Mix.target() != :host,
-      aliases: [loadconfig: [&bootstrap/1]],
+      aliases: aliases(),
       deps: deps(),
       releases: [{@app, release()}],
       preferred_cli_target: [run: :host, test: :host]
@@ -42,6 +42,14 @@ defmodule Fw.MixProject do
     [
       mod: {Fw.Application, []},
       extra_applications: [:logger, :ssh, :runtime_tools, :iex]
+    ]
+  end
+
+  defp aliases do
+    [
+      loadconfig: [&bootstrap/1],
+      "deps.update_mine":
+        "deps.update govee govee_phx govee_semaphore launcher piano_ctl piano_phx piano_ui play play_web pomodoro pomodoro_phx"
     ]
   end
 
