@@ -6,9 +6,10 @@ defmodule Fw.Backlight do
 
   # Partially inspired by
   # https://github.com/jjcarstens/hub/blob/c3f5bb947dd79fa26aa2c654a498da75ea2c4713/atm/lib/atm/session.ex#L134
-  @brightness_file "/sys/class/backlight/rpi_backlight/brightness"
+  # The official 7" display's ATtiny backlight under the vc4-kms-dsi-7inch overlay
+  @brightness_file "/sys/class/backlight/10-0045/brightness"
   # TODO: use this backlight file
-  # @sys_backlight "/sys/class/backlight/rpi_backlight/bl_power"
+  # @sys_backlight "/sys/class/backlight/10-0045/bl_power"
 
   # Public API
 

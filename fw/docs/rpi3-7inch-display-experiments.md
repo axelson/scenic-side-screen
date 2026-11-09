@@ -113,6 +113,41 @@ during probe, which suggests the display hardware itself is fine.
   also need its `drm` backend, which needs `libdrm`, `libgbm` and Mesa. The rpi3
   system ships the Broadcom userland EGL/GLES instead, so that's also a
   custom-system change.
-- `config/config.txt` is back to the experiment 1 config (legacy overlays,
-  which the Scenic `bcm` backend needs). The device itself is still running
-  the experiment 3 firmware.
+
+### 4. Custom system + full KMS + Scenic `cairo-fb` (works)
+
+- **System:** `~/dev/forks/nerves_system_rpi3`, branch `v1.31.4-7inch-kms`. It's
+  v1.31.4 plus `CONFIG_DRM_PANEL_SIMPLE=m` and `CONFIG_DRM_TOSHIBA_TC358762=m`,
+  built locally through the Nerves Docker runner (`nerves: [compile: true]`).
+  - GitHub returned 504 for the toolchain release asset during the build. `gh
+    release download` worked, and the tarball was seeded into
+    `~/.nerves/dl/toolchain-external-custom/`.
+  - The build writes to `~/.nerves/artifacts/nerves_system_rpi3-portable-1.31.4`,
+    replacing the stock artifact of the same name.
+- **`config.txt`:** `dtoverlay=vc4-kms-v3d` + `dtoverlay=vc4-kms-dsi-7inch`.
+- **Scenic:** `scenic_driver_local` 0.12.0-rc.0 with
+  `SCENIC_LOCAL_TARGET=cairo-fb`, which draws with Cairo straight to
+  `/dev/fb0`. No Mesa is needed, and `rpi-userland` stays.
+
+`tc358762` and `panel_simple` load, but **the TC358762 bridge driver doesn't
+bind to `3f700000.dsi.0` at boot**. Its mipi-dsi device has no `modalias`, and
+debugfs isn't available to see why. Without it, vc4 binds only the HVS and
+never creates `card0`/`fb0`. Writing `3f700000.dsi.0` to
+`/sys/bus/mipi-dsi/drivers/tc358762/bind` completes the DRM device at once:
+`card0-DSI-1` and `fb0: vc4drmfb` appear, and the panel lights. `Fw.Display`
+does this at boot, then waits for `/dev/fb0` before Scenic starts. `cairo-fb`
+exits if `/dev/fb0` is missing when it starts.
+
+`cmdline.txt` changes:
+
+- `video=DSI-1:800x480-32@60`: vc4's fbdev defaults to 16 bpp (RGB565), and
+  `cairo-fb` converts its ARGB32 surface down to that
+- `vt.global_cursor_default=0` and no `console=tty1`: hides the fbcon cursor
+  and keeps kernel messages off the panel
+
+The backlight is `/sys/class/backlight/10-0045` (0–255) under KMS.
+
+**Result: works after a cold boot.** The launcher shows, touch works, and
+there's no console cursor. Colors are still slightly off, with white
+backgrounds behind icons, even at 32 bpp; that's probably a `cairo-fb`
+rendering issue in Scenic.

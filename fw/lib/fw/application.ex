@@ -4,6 +4,7 @@ defmodule Fw.Application do
   @moduledoc false
 
   @target Mix.Project.config()[:target]
+  @rpi3_target Mix.target() == :rpi3
   # @all_targets [:rpi0, :rpi3, :rpi]
 
   use Application
@@ -24,6 +25,7 @@ defmodule Fw.Application do
   end
 
   def children(_target) do
+    if @rpi3_target, do: Fw.Display.ensure_ready()
     main_viewport_config = Application.get_env(:fw, :viewport)
 
     [

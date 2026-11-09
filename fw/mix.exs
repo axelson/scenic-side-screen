@@ -125,7 +125,13 @@ defmodule Fw.MixProject do
       {:circuits_gpio, "~> 1.0 or ~> 0.4", targets: @all_targets},
       # {:nerves_system_br, "~> 1.25", targets: @all_targets, runtime: false},
       # 1.31.x is the last OTP 27 series; 1.32.0 moves to OTP 28
-      {:nerves_system_rpi3, "~> 1.31.4", runtime: false, targets: :rpi3},
+      # Fork of v1.31.4 with the TC358762 bridge and simple-panel drivers that the
+      # official 7" DSI display needs under KMS (see docs/rpi3-7inch-display-experiments.md)
+      {:nerves_system_rpi3,
+       path: "../../forks/nerves_system_rpi3",
+       runtime: false,
+       targets: :rpi3,
+       nerves: [compile: true]},
       {:nerves_system_rpi4, "~> 1.31.4", runtime: false, targets: :rpi4},
       # {:nerves_system_rpi4,
       #  path: "/home/jason/dev/forks/nerves_system_rpi4",
@@ -144,7 +150,7 @@ defmodule Fw.MixProject do
       # {:scenic, github: "boydm/scenic", override: true},
       # {:scenic, "~> 0.11"},
       {:scenic, "~> 0.12.0-rc.0", override: true},
-      {:scenic_driver_local, "~> 0.11", override: true},
+      {:scenic_driver_local, "~> 0.12.0-rc.0", override: true},
       # {:scenic_driver_local, github: "ScenicFramework/scenic_driver_local", override: true},
 
       # {:scenic, path: "~/dev/forks/scenic", override: true},
