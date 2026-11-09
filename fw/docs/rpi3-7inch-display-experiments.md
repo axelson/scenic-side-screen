@@ -148,6 +148,17 @@ exits if `/dev/fb0` is missing when it starts.
 The backlight is `/sys/class/backlight/10-0045` (0–255) under KMS.
 
 **Result: works after a cold boot.** The launcher shows, touch works, and
-there's no console cursor. Colors are still slightly off, with white
-backgrounds behind icons, even at 32 bpp; that's probably a `cairo-fb`
-rendering issue in Scenic.
+there's no console cursor.
+
+### White boxes behind icons
+
+Under `cairo-fb`, icons with transparent areas drew white boxes behind them.
+`cairo_image_ops.c` in scenic_driver_local (v0.12.0-rc.0, and still on
+upstream `main`) converts Scenic's straight-alpha RGBA to ARGB but never
+premultiplies. `CAIRO_FORMAT_ARGB32` requires premultiplied alpha, so
+transparent pixels stored as white get added at full strength.
+
+The fix premultiplies in `convert_rgba_to_argb`. It lives in
+`~/dev/forks/scenic_driver_local-worktrees/cairo-premultiply-alpha` (branch
+`jason/cairo-premultiply-alpha`, from v0.12.0-rc.0), which fw uses as a path
+dep. Confirmed fixed on the device.
