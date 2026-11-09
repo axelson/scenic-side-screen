@@ -161,4 +161,5 @@ transparent pixels stored as white get added at full strength.
 The fix premultiplies in `convert_rgba_to_argb`. It lives in
 `~/dev/forks/scenic_driver_local-worktrees/cairo-premultiply-alpha` (branch
 `jason/cairo-premultiply-alpha`, from v0.12.0-rc.0), which fw uses as a path
-dep. Confirmed fixed on the device.
+dep. Confirmed fixed on the device. Upstream PR:
+[ScenicFramework/scenic_driver_local#87](https://github.com/ScenicFramework/scenic_driver_local/pull/87).
