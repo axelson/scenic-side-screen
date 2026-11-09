@@ -19,6 +19,11 @@ config :fw, mdns_hostname: mdns_hostname
 
 config :nerves, :firmware, rootfs_overlay: "rootfs_overlay"
 
+# Use this project's config.txt/cmdline.txt instead of the system's defaults
+if Mix.target() == :rpi3 do
+  config :nerves, :firmware, fwup_conf: "config/fwup.conf"
+end
+
 # Cannot write update files to a read-only file system. Plus we don't need
 # accurate timezones
 config :tzdata, :autoupdate, :disabled
