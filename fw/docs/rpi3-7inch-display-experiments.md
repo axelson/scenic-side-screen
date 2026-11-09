@@ -163,3 +163,6 @@ The fix premultiplies in `convert_rgba_to_argb`. It lives in
 `jason/cairo-premultiply-alpha`, from v0.12.0-rc.0), which fw uses as a path
 dep. Confirmed fixed on the device. Upstream PR:
 [ScenicFramework/scenic_driver_local#87](https://github.com/ScenicFramework/scenic_driver_local/pull/87).
+
+Upstream draft PR for the kernel options:
+[nerves-project/nerves_system_rpi3#426](https://github.com/nerves-project/nerves_system_rpi3/pull/426).
