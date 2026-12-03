@@ -6,6 +6,10 @@ defmodule Fw.MixProject do
 
   def project do
     [
+      # Resolve only Hex releases at least 7 days old. Hex lifts this for a package
+      # whose locked version has an advisory; otherwise run
+      # `HEX_COOLDOWN=0 mix deps.update <pkg>` for a fix inside the window.
+      hex: [cooldown: "7d"],
       app: @app,
       version: "0.1.0",
       elixir: "~> 1.15",
