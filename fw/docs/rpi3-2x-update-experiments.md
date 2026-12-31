@@ -142,8 +142,16 @@ layout too.
 
 **Result: works.** `/dev/fb0` came up by itself on the first boot and on two
 restarts after it, with the Scenic driver, pianobar and `:fw` running each
-time. These checks were made over SSH; the panel and touch still need checking
-by eye.
+time. The picture and touch both work.
+
+### 8. Force a rollback (2026-12-31)
+
+A new firmware was sent to slot A and restarted with `Nerves.Runtime.reboot()`
+10 seconds into its trial boot, while its status was still `:unvalidated`.
+
+**Result: works.** Serial shows the trial boot (`'0 tryboot'`, root on
+`mmcblk0p5`), then a plain restart into the previous firmware (root on
+`mmcblk0p6`). Sending the same firmware again and leaving it alone validated it.
 
 ## Conclusion
 
@@ -154,7 +162,8 @@ by eye.
 
 Not tested:
 
-- A rollback after a real failure. No trial boot has failed yet.
+- A rollback after a crash, a hang or a power cut. Experiment 8 used a clean
+  restart.
 - The app on the 2.x system. That needs its dependencies to work on OTP 29, plus
   the display options from
   [nerves_system_rpi3#426](https://github.com/nerves-project/nerves_system_rpi3/pull/426).
