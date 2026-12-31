@@ -7,6 +7,9 @@ defmodule Fw.Display do
   by hand completes the DRM device. Scenic's `cairo-fb` driver exits if
   `/dev/fb0` is missing when it starts, so this waits for the framebuffer too.
 
+  The bind fails with `:eagain` until the panel's own driver is ready, which
+  varies from boot to boot, so it's retried.
+
   See docs/rpi3-7inch-display-experiments.md.
   """
   require Logger
@@ -26,13 +29,17 @@ defmodule Fw.Display do
     end
   end
 
-  defp bind_bridge do
+  defp bind_bridge(waited \\ 0) do
     if File.exists?(Path.join(@bridge_path, "driver")) do
       :ok
     else
       case File.write(@bridge_bind, @bridge_device) do
         :ok ->
           Logger.info("[Fw.Display] bound tc358762 to #{@bridge_device}")
+
+        {:error, :eagain} when waited < @timeout_ms ->
+          Process.sleep(@poll_ms)
+          bind_bridge(waited + @poll_ms)
 
         {:error, reason} ->
           Logger.error("[Fw.Display] failed to bind tc358762: #{inspect(reason)}")
