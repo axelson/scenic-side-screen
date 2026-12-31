@@ -146,7 +146,9 @@ defmodule Fw.MixProject do
       {:nerves_time, "~> 0.2"},
       {:ramoops_logger, "~> 0.3.0"},
       # {:ring_logger, "~> 0.4"},
-      {:ring_logger, github: "axelson/ring_logger", branch: "blame-exceptions", override: true},
+      # 0.11.7 plus blamed exceptions (branch jason/blame-exceptions-v0-11, not pushed)
+      {:ring_logger,
+       path: "../../forks/ring_logger-worktrees/blame-exceptions-v0-11", override: true},
       # {:ring_logger, path: "deps/ring_logger", override: true},
       # {:scenic, github: "boydm/scenic", branch: "input_and_drivers", override: true},
       # {:scenic, github: "boydm/scenic", branch: "v0.11", override: true},
