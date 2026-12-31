@@ -19,9 +19,13 @@ config :fw, mdns_hostname: mdns_hostname
 
 config :nerves, :firmware, rootfs_overlay: "rootfs_overlay"
 
-# Use this project's config.txt/cmdline.txt instead of the system's defaults
+# Use this project's config.txt, cmdline-*.txt and partition layout instead of
+# the system's defaults
 if Mix.target() == :rpi3 do
-  config :nerves, :firmware, fwup_conf: "config/fwup.conf"
+  config :nerves, :firmware,
+    fwup_conf: "config/fwup.conf",
+    # ops.fw from nerves_system_rpi3 2.2.5, which knows the rollback layout
+    rootfs_overlay: ["rootfs_overlay", "rootfs_overlay_rpi3"]
 end
 
 # Cannot write update files to a read-only file system. Plus we don't need
@@ -57,6 +61,24 @@ config :nerves, :erlinit,
   shutdown_report: "/data/last_shutdown.txt"
 
 config :nerves, :erlinit, ctty: "ttyAMA0"
+
+if Mix.target() == :rpi3 do
+  # A new firmware gets one trial boot. It's kept once every application has
+  # started; otherwise the next reboot goes back to the previous firmware.
+  config :nerves_runtime, startup_guard_enabled: true
+
+  config :nerves, :erlinit,
+    # Reboot instead of hanging, so that a failed trial boot rolls back
+    hang_on_exit: false,
+    run_on_exit: nil,
+    # `nil` drops the system's mounts, which are for the old partition layout.
+    # erlinit mounts these from last to first.
+    mount: nil,
+    mount: "cpu:/sys/fs/cgroup/cpu:cgroup:nodev,noexec,nosuid:cpu",
+    mount: "tmpfs:/sys/fs/cgroup:tmpfs:nodev,noexec,nosuid:mode=755,size=1024k",
+    mount: "pstore:/sys/fs/pstore:pstore:nodev,noexec,nosuid:",
+    mount: "/dev/mmcblk0p7:/root:ext4:nodev:"
+end
 
 # Use Ringlogger as the logger backend and remove :console.
 # See https://hexdocs.pm/ring_logger/readme.html for more information on

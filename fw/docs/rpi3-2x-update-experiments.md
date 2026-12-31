@@ -49,7 +49,8 @@ The 2026-11-08 app firmware, burned onto the 32 GB card.
 
 **Result: works.** The Pi boots and joins the network. `:fw`, `piano_ui`,
 `piano_ctl` and `piano_phx` don't start, which is expected with an empty
-`/data` (see experiment 6).
+`/data`: it needs `/data/.target.secret.exs`, `/root/pianobar/` and
+`/root/.config/pianobar/config`.
 
 ### 3. Hand-written bare project on official 2.2.1 (2026-12-31)
 
@@ -98,22 +99,65 @@ after the upload finished.
   `mmcblk0p3`, with its files intact.
 - No kernel crashes or card errors on serial.
 
+### 6. The app on 1.31.4, in the 2.x layout (2026-12-31)
+
+The goal was to get the side screen back without burning a card. The original
+1.31.4 firmware can't be sent to a card that uses the 2.x layout: its update
+tasks only accept a second partition starting at sector 77324 or 366368, and
+here it starts at 63.
+
+Instead of going back to the old layout, the app now uses the 2.x one while
+staying on the 1.31.4 system (Linux 6.6.74, OTP 27):
+
+- `config/fwup.conf` and `config/fwup_include/fwup-common.conf` come from
+  `nerves_system_rpi3` 2.2.5, with a few file paths changed.
+- `config/cmdline-a.txt` and `cmdline-b.txt` set the root partition for each
+  slot (`mmcblk0p5` and `mmcblk0p6`).
+- `rootfs_overlay_rpi3/` replaces the system's `ops.fw`, which marks firmware
+  as good, with the 2.2.5 one.
+- erlinit mounts `/root` from `mmcblk0p7`.
+- `startup_guard_enabled: true` marks a new firmware as good once every
+  application has started. `hang_on_exit` and `run_on_exit` are off on rpi3, so
+  a crash reboots instead of waiting at a shell.
+
+An update goes to the slot that isn't running and gets one trial boot
+(`reboot: Restarting system with command '0 tryboot'` on serial). If it isn't
+marked good, the next reboot goes back to the previous firmware.
+
+`/data` was filled over SSH beforehand, while the test firmware was running: it
+is shared by both slots.
+
+**Result: boots over the network, no card burn.** All applications start and
+the firmware marks itself good. The display didn't come up: see experiment 7.
+
+### 7. Retry the display bridge (2026-12-31)
+
+On experiment 6's boot, `Fw.Display` logged
+`failed to bind tc358762: :eagain` and gave up, so `/dev/fb0` never appeared.
+Writing to the driver's `bind` file again by hand worked. The panel's driver
+isn't always ready at the first try, so this could have happened on the old
+layout too.
+
+`Fw.Display` now retries on `:eagain`, for up to 15 seconds.
+
+**Result: works.** `/dev/fb0` came up by itself on the first boot and on two
+restarts after it, with the Scenic driver, pianobar and `:fw` running each
+time. These checks were made over SSH; the panel and touch still need checking
+by eye.
+
 ## Conclusion
 
-The partition move and Nerves 2.x both work on this Pi 3B+. The failures came
-from test firmware packaged with the wrong Erlang.
+- The partition move and Nerves 2.x both work on this Pi 3B+. The failures came
+  from test firmware packaged with the wrong Erlang.
+- The app runs on the 2.x layout, so its updates go over the network with
+  rollback. Replacing a 2.2.5 firmware with a 1.31.4 one worked in this layout.
 
-Not tested: the side-screen app on 2.x. That needs its dependencies to work on
-OTP 29, plus the display options from
-[nerves_system_rpi3#426](https://github.com/nerves-project/nerves_system_rpi3/pull/426).
+Not tested:
 
-## Restoring the side screen
+- A rollback after a real failure. No trial boot has failed yet.
+- The app on the 2.x system. That needs its dependencies to work on OTP 29, plus
+  the display options from
+  [nerves_system_rpi3#426](https://github.com/nerves-project/nerves_system_rpi3/pull/426).
 
-### 6. Known-good app plus `/data` contents (2026-12-31)
-
-In progress. Going back from the 2.x layout needs a card burn, which empties
-`/data`. The app then needs:
-
-- `/data/.target.secret.exs`, from `fw/.target.secret.exs`
-- `/root/pianobar/` (the pianobar binary and its libraries)
-- `/root/.config/pianobar/config` (the Pandora login)
+The last firmware for the old layout (experiment 2) is kept at
+`_build/known-good/fw-2026-11-08-1.31.4-old-layout.fw`, which is not in git.
