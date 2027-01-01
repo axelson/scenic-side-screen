@@ -168,7 +168,9 @@ defmodule Fw.MixProject do
       # {:scenic_driver_local, path: "deps/scenic_driver_local", targets: @all_targets},
       {:shoehorn, "~> 0.4"},
       {:toolshed, "~> 0.2"},
-      dep(:blue_heron, :hex),
+      # 0.4.2 plus sending setup commands one at a time (branch
+      # jason/setup-one-at-a-time, not pushed)
+      dep(:blue_heron, :path),
       dep(:blue_heron_transport_uart, :hex)
     ]
     |> List.flatten()
