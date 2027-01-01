@@ -49,7 +49,7 @@ This uses the `Fw.JaxSSH` module to SSH in to the computer and run the given scr
 
 # Troubleshooting
 
-If scenic doesn't launch then you may be affected by the bug https://github.com/boydm/scenic_new/issues/36 to fix it run the following:
+If scenic doesn't launch then you may be affected by the bug https://github.com/ScenicFramework/scenic_new/issues/36 to fix it run the following:
 ```
 rm -rf _build
 dotenv mix firmware
@@ -120,7 +120,7 @@ To run the Nerves app:
 
 To update an already running project
 
-Note: if scenic doesn't launch then you may be affected by the bug https://github.com/boydm/scenic_new/issues/36 to fix it run the following:
+Note: if scenic doesn't launch then you may be affected by the bug https://github.com/ScenicFramework/scenic_new/issues/36 to fix it run the following:
 ```
 rm -rf _build
 mix firmware
