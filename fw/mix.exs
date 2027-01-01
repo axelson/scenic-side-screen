@@ -106,7 +106,8 @@ defmodule Fw.MixProject do
       # {:mdns_lite, github: "axelson/mdns_lite", branch: "add_get_by_mdns", override: true},
       # 0.8.11 plus a reply when a .local name has no IPv6 address. Without it, a Mac waits
       # seconds before it loads a page (https://github.com/nerves-networking/mdns_lite/issues/61)
-      {:mdns_lite, path: "~/dev/forks/mdns_lite", override: true},
+      {:mdns_lite,
+       github: "axelson/mdns_lite", branch: "jason/negative-responses-v0-8", override: true},
 
       # scenic pins elixir_make ~> 0.8.4 but circuits_uart needs ~> 0.6 (which includes 0.10+)
       {:elixir_make, "~> 0.6", override: true},
