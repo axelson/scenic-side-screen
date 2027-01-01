@@ -153,6 +153,27 @@ A new firmware was sent to slot A and restarted with `Nerves.Runtime.reboot()`
 `mmcblk0p5`), then a plain restart into the previous firmware (root on
 `mmcblk0p6`). Sending the same firmware again and leaving it alone validated it.
 
+### 9. Dry run for upgrading the original card (2026-12-31)
+
+The original card still has the 1.27.1 system and the old layout. Its fwup is
+1.10.1, and the current firmware needs 1.12 or later, so it takes two updates.
+This was rehearsed on the 32 GB card, burned with a bare 1.27.1 project (OTP 26)
+and loaded with the app's data plus a 50 MB test file:
+
+1. Sending the current app directly is refused (`Unexpected error parsing
+   meta.conf`), and the Pi keeps running.
+2. `fw-2026-11-08-1.31.4-old-layout.fw` installs to slot B and brings fwup
+   1.13.2.
+3. The current app then runs `upgrade.old-a`, the first use of that path, and
+   boots from `mmcblk0p5` marked valid.
+
+**Result: works.** Checksums of all test files matched at each step. Only
+SQLite's `-shm` and empty `-wal` files went away, as they do on a clean close.
+The app was fully up about a minute after the second update was sent.
+
+`sftp -r` skips symlinks and named pipes, so a backup of `/data` needs pianobar's
+nine library links recorded separately.
+
 ## Conclusion
 
 - The partition move and Nerves 2.x both work on this Pi 3B+. The failures came
