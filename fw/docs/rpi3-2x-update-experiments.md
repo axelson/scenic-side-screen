@@ -95,8 +95,9 @@ experiment 4.
 after the upload finished.
 
 - Running from slot B on the new layout, and marked valid.
-- `/data` survived: the same filesystem UUID, now `mmcblk0p7` instead of
-  `mmcblk0p3`, with its files intact.
+- `/data` survived with its files intact, now as `mmcblk0p7` instead of
+  `mmcblk0p3`. (The filesystem UUID proves nothing: it is the same on every
+  card.)
 - No kernel crashes or card errors on serial.
 
 ### 6. The app on 1.31.4, in the 2.x layout (2026-12-31)
@@ -173,6 +174,17 @@ The app was fully up about a minute after the second update was sent.
 
 `sftp -r` skips symlinks and named pipes, so a backup of `/data` needs pianobar's
 nine library links recorded separately.
+
+### 10. Upgrade the original card (2026-12-31)
+
+The same two updates on the original 16 GB card, after a verified backup of
+`/data` to `~/.local/share/side-screen-backups/2026-12-31-original-card`. This
+card was running from slot B, so the first update went to slot A and the second
+used `upgrade.old-b`.
+
+**Result: works.** The card runs from `mmcblk0p6` on the 2.x layout, marked
+valid. By checksum, only files the system rewrites changed, and the Pomodoro
+database kept all 7922 entries.
 
 ## Conclusion
 
