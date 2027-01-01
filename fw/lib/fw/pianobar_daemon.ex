@@ -1,6 +1,8 @@
 defmodule Fw.PianobarDaemon do
   use GenServer
 
+  alias Fw.PianobarInput
+
   require Logger
 
   @pianobar_bin "/root/pianobar/pianobar"
@@ -10,12 +12,8 @@ defmodule Fw.PianobarDaemon do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  def select_station(station) do
-    GenServer.cast(__MODULE__, {:write_stdin, "#{station}\n"})
-  end
-
   def send_command(command) do
-    GenServer.cast(__MODULE__, {:write_stdin, command})
+    GenServer.cast(__MODULE__, {:command, command})
   end
 
   def change_station(station_number) do
@@ -33,25 +31,16 @@ defmodule Fw.PianobarDaemon do
       ])
 
     Logger.info("Pianobar started")
-    {:ok, %{port: port, initial_prompt: true}}
+    {:ok, %{port: port, input: %PianobarInput{}}}
   end
 
   @impl GenServer
   def handle_cast({:change_station, station_number}, state) do
-    if state.initial_prompt do
-      Port.command(state.port, "#{station_number}\n")
-    else
-      Port.command(state.port, "s")
-      Process.sleep(100)
-      Port.command(state.port, "#{station_number}\n")
-    end
-
-    {:noreply, %{state | initial_prompt: false}}
+    {:noreply, send_input(state, PianobarInput.change_station(state.input, station_number))}
   end
 
-  def handle_cast({:write_stdin, data}, state) do
-    Port.command(state.port, data)
-    {:noreply, state}
+  def handle_cast({:command, command}, state) do
+    {:noreply, send_input(state, PianobarInput.command(state.input, command))}
   end
 
   @impl GenServer
@@ -66,11 +55,16 @@ defmodule Fw.PianobarDaemon do
       end
     end)
 
-    {:noreply, state}
+    {:noreply, send_input(state, PianobarInput.output(state.input, data))}
   end
 
   def handle_info({port, {:exit_status, status}}, %{port: port} = state) do
     Logger.error("Pianobar exited with status #{status}")
     {:stop, {:pianobar_exit, status}, state}
+  end
+
+  defp send_input(state, {data, input}) do
+    if data != "", do: Port.command(state.port, data)
+    %{state | input: input}
   end
 end
