@@ -146,7 +146,7 @@ defmodule Fw.MixProject do
       {:nerves_time, "~> 0.2"},
       {:ramoops_logger, "~> 0.3.0"},
       # {:ring_logger, "~> 0.4"},
-      # 0.11.7 plus blamed exceptions (branch jason/blame-exceptions-v0-11, not pushed)
+      # 0.11.7 plus blamed exceptions (axelson/ring_logger, branch jason/blame-exceptions-v0-11)
       {:ring_logger,
        path: "../../forks/ring_logger-worktrees/blame-exceptions-v0-11", override: true},
       # {:ring_logger, path: "deps/ring_logger", override: true},
@@ -168,8 +168,8 @@ defmodule Fw.MixProject do
       # {:scenic_driver_local, path: "deps/scenic_driver_local", targets: @all_targets},
       {:shoehorn, "~> 0.4"},
       {:toolshed, "~> 0.2"},
-      # 0.4.2 plus sending setup commands one at a time (branch
-      # jason/setup-one-at-a-time, not pushed)
+      # 0.4.2 plus sending setup commands one at a time
+      # (axelson/blue_heron, branch jason/setup-one-at-a-time)
       dep(:blue_heron, :path),
       dep(:blue_heron_transport_uart, :hex)
     ]
